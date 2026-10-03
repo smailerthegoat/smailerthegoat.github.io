@@ -1,0 +1,219 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { bio, skills, spokenLanguages, interests } from '../data/profile';
+import { withBase } from '../lib/url';
+
+const interestIcons: Record<string, string> = { Basketball: 'ball', Guitar: 'music', Chess: 'crown' };
+---
+
+<Base title="About me" description="About Ismail Hammami: background, experience, skills and languages.">
+  <section class="page-hero">
+    <div class="glow" style="width:640px;height:640px;right:-220px;top:-220px" aria-hidden="true"></div>
+    <div class="container about-hero">
+      <div>
+        <p class="eyebrow">// about me</p>
+        <h1>From maths to <span class="gradient-text">security</span></h1>
+        <div class="bio">
+          {bio.map((para) => <p>{para}</p>)}
+        </div>
+        <div class="ctas">
+          <a href={withBase('/projects')} class="btn btn-primary">See my projects</a>
+          <a href={withBase('/education')} class="btn btn-ghost">Education & learnings</a>
+        </div>
+      </div>
+      <aside class="panel card-id">
+        <p class="id-name">{site.name}</p>
+        <p class="id-role">{site.role}<br />{site.school}</p>
+        <ul class="id-list">
+          <li><Icon name="map-pin" size={18} /> {site.location}</li>
+          <li><Icon name="mail" size={18} /> <a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><Icon name="github" size={18} /> <a href={site.github} target="_blank" rel="noopener">github.com/{site.githubHandle}</a></li>
+          {site.linkedin && <li><Icon name="linkedin" size={18} /> <a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>}
+        </ul>
+        <p class="id-note">{site.availability}</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container">
+      <div>
+        <h2 class="col-title"><Icon name="code" size={22} /> Skills</h2>
+        <div class="skills">
+          {
+            skills.map((s) => (
+              <div class="panel skill-group reveal">
+                <h3>{s.group}</h3>
+                <ul class="tag-list">
+                  {s.items.map((i) => (
+                    <li class="tag">{i}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container two-col">
+      <div>
+        <h2 class="col-title"><Icon name="languages" size={22} /> Languages I speak</h2>
+        <ul class="spoken">
+          {
+            spokenLanguages.map((l) => (
+              <li class="panel">
+                <span class="sp-name">{l.name}</span>
+                <span class="sp-level">{l.level}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h2 class="col-title"><Icon name="flag" size={22} /> Beyond the code</h2>
+        <ul class="spoken">
+          {
+            interests.map((i) => (
+              <li class="panel">
+                <span class="sp-name">
+                  <Icon name={interestIcons[i.name] ?? 'flag'} size={18} /> {i.name}
+                </span>
+                <span class="sp-level">{i.note}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: clamp(32px, 5vw, 64px);
+    align-items: start;
+  }
+  .bio {
+    margin-top: 22px;
+    display: grid;
+    gap: 14px;
+    color: var(--text-2);
+    font-size: 1.04rem;
+    max-width: 680px;
+  }
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .card-id {
+    padding: 26px;
+    background:
+      radial-gradient(circle at 100% 0%, rgb(59 130 246 / 0.18), transparent 55%),
+      var(--surface);
+  }
+  .id-name {
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+  .id-role {
+    color: var(--text-2);
+    margin-top: 4px;
+  }
+  .id-list {
+    display: grid;
+    gap: 12px;
+    margin: 20px 0;
+    padding: 20px 0;
+    border-block: 1px solid var(--border);
+    font-size: 0.93rem;
+  }
+  .id-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-2);
+    min-width: 0;
+  }
+  .id-list li :global(svg) {
+    flex: none;
+    color: var(--accent-2);
+  }
+  .id-list a {
+    overflow-wrap: anywhere;
+  }
+  .id-list a:hover {
+    color: #fff;
+  }
+  .id-note {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(32px, 5vw, 56px);
+    align-items: start;
+  }
+  .col-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.5rem;
+    margin-bottom: 24px;
+  }
+  .col-title :global(svg) {
+    color: var(--accent-2);
+  }
+  .skills {
+    display: grid;
+    gap: 14px;
+  }
+  .skill-group {
+    padding: 18px 20px;
+  }
+  .skill-group h3 {
+    font-size: 0.98rem;
+    margin-bottom: 12px;
+  }
+  .spoken {
+    display: grid;
+    gap: 10px;
+  }
+  .spoken li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+  }
+  .sp-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+  }
+  .sp-name :global(svg) {
+    color: var(--accent-2);
+  }
+  .sp-level {
+    color: var(--muted);
+    font-size: 0.9rem;
+    text-align: right;
+  }
+  @media (max-width: 900px) {
+    .about-hero,
+    .two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

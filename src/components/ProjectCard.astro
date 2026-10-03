@@ -1,0 +1,206 @@
+---
+import type { Project } from '../lib/projects';
+import { langKey } from '../lib/projects';
+import { domainById, projectTypes } from '../data/domains';
+import { withBase } from '../lib/url';
+import ProjectCover from './ProjectCover.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: Project;
+  eager?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const { project, eager = false, headingLevel = 'h3' } = Astro.props;
+const p = project.data;
+const Heading = headingLevel;
+const href = withBase(`/projects/${project.id}/`);
+const search = [p.title, p.tagline, p.summary, p.context, ...p.languages, ...p.tools, ...p.domains.map((d) => domainById[d].label)]
+  .filter(Boolean)
+  .join(' ')
+  .toLowerCase();
+---
+
+<article
+  class="card"
+  data-card
+  data-id={project.id}
+  data-domains={p.domains.join(' ')}
+  data-langs={p.languages.map(langKey).join(' ')}
+  data-type={p.type}
+  data-status={p.status}
+  data-search={search}
+>
+  <div class="card-media">
+    <ProjectCover id={project.id} title={p.title} domain={p.domains[0]} motif={p.motif} cover={p.cover} eager={eager} />
+    <div class="card-badges">
+      {p.status === 'ongoing' && <span class="badge badge--ongoing">Ongoing</span>}
+      {p.type === 'freelance' && <span class="badge">Freelance</span>}
+      {p.visibility === 'private' && (
+        <span class="badge" title="Private repository: walkthrough on request">
+          <Icon name="lock" size={12} /> Private
+        </span>
+      )}
+    </div>
+  </div>
+
+  <div class="card-body">
+    <p class="card-domains">{p.domains.map((d) => domainById[d].label).join(' · ')}</p>
+    <Heading class="card-title">
+      <a href={href} class="card-link">{p.title}</a>
+    </Heading>
+    <p class="card-summary">{p.tagline}</p>
+    <ul class="tag-list" aria-label="Languages">
+      {p.languages.map((l) => <li class="tag">{l}</li>)}
+    </ul>
+  </div>
+
+  <div class="card-foot">
+    <span>{p.period} · {projectTypes[p.type]}</span>
+    <span class="card-actions">
+      {p.live && (
+        <a href={p.live} class="card-action" target="_blank" rel="noopener" aria-label={`${p.title} live demo`}>
+          <Icon name="play" size={18} />
+        </a>
+      )}
+      {p.repo && (
+        <a href={p.repo} class="card-action" target="_blank" rel="noopener" aria-label={`${p.title} source code`}>
+          <Icon name="github" size={18} />
+        </a>
+      )}
+      <span class="card-go" aria-hidden="true"><Icon name="arrow-up-right" size={18} /></span>
+    </span>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition:
+      border-color 0.25s,
+      transform 0.25s,
+      box-shadow 0.25s;
+  }
+  .card:hover,
+  .card:focus-within {
+    border-color: var(--accent-line);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+  }
+  .card[hidden] {
+    display: none;
+  }
+  .card-media {
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-media :global(.cover) {
+    transition: transform 0.5s ease;
+  }
+  .card:hover .card-media :global(.cover) {
+    transform: scale(1.03);
+  }
+  .card-media {
+    overflow: hidden;
+  }
+  .card-badges {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: flex;
+    gap: 6px;
+    z-index: 2;
+  }
+  .card-body {
+    padding: 18px 20px 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .card-domains {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent-2);
+    letter-spacing: 0.01em;
+  }
+  .card-title {
+    font-size: 1.2rem;
+  }
+  /* The title link covers the whole card; the icon links sit above it. */
+  .card-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .card-link:focus-visible {
+    outline: none;
+  }
+  .card:has(.card-link:focus-visible) {
+    outline: 2px solid var(--accent-2);
+    outline-offset: 3px;
+  }
+  .card-summary {
+    color: var(--text-2);
+    font-size: 0.93rem;
+    line-height: 1.55;
+    margin-bottom: 6px;
+  }
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 12px 20px 0;
+    padding: 12px 0 14px;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .card-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .card-action {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    color: var(--text-2);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .card-action:hover {
+    background: var(--surface-2);
+    color: #fff;
+  }
+  .card-go {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: var(--accent-2);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .card:hover .card-go {
+    background: var(--accent);
+    color: #fff;
+  }
+</style>

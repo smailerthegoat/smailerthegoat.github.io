@@ -1,0 +1,648 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroVisual from '../components/HeroVisual.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { domains } from '../data/domains';
+import { bio, education, learnings } from '../data/profile';
+import { getProjects, countBy, languageStats, pinnedJson } from '../lib/projects';
+import { withBase } from '../lib/url';
+
+const projects = await getProjects();
+const domainCounts = countBy(projects, (p) => p.data.domains);
+const activeDomains = domains.filter((d) => (domainCounts.get(d.id) ?? 0) > 0);
+// A card on the home page claims a theme, and a theme with one project is just
+// that project with a paragraph attached. Those stay filterable on /projects;
+// they do not get a panel here.
+const cardDomains = activeDomains.filter((d) => (domainCounts.get(d.id) ?? 0) >= 2);
+const ongoing = projects.find((p) => p.data.status === 'ongoing');
+// Languages I work in, not a ranking. The counts were a popularity contest
+// between my own projects, which says more about what I happened to build than
+// about what I can write.
+//
+// The last two have no published project yet. They are named because the list
+// answers "what does he work in", and a language I am about to ship in belongs
+// in that answer; they carry no link, because filtering to them would land a
+// visitor on an empty page.
+const UPCOMING_LANGUAGES = ['Java', 'Scala'];
+// Shown last. They appear in most web projects without being the reason any of
+// them was interesting, so leading with them misreads the list.
+const DEMOTED_LANGUAGES = ['HTML/CSS', 'JavaScript'];
+const used = [...languageStats(projects)].sort(
+  (a, b) => Number(DEMOTED_LANGUAGES.includes(a.name)) - Number(DEMOTED_LANGUAGES.includes(b.name)),
+);
+// Names only. There is no language filter on the projects page any more, so a
+// link here would land on a page that quietly ignores it.
+const langs = [
+  ...used.map((l) => l.name),
+  ...UPCOMING_LANGUAGES.filter((name) => !used.some((l) => l.name === name)),
+];
+const HOME_LIMIT = 6;
+
+const stats = [
+  { value: String(projects.length), label: 'Projects' },
+  { value: String(activeDomains.length), label: 'Domains' },
+  { value: '100+', label: 'Students as a TA' },
+];
+
+const facts = [
+  { icon: 'graduation', label: 'Studying', value: `MSc Cybersecurity, ${site.school}` },
+  { icon: 'map-pin', label: 'Based in', value: site.location },
+  { icon: 'languages', label: 'Speaks', value: 'French, Arabic, English, Spanish' },
+  { icon: 'briefcase', label: 'Looking for', value: 'Internships in cybersecurity, AI/ML engineering and AI security & safety' },
+];
+---
+
+<Base>
+  <!-- ============ Hero ============ -->
+  <section class="hero">
+    <div class="glow" style="width:720px;height:720px;left:-260px;top:-160px" aria-hidden="true"></div>
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="hello">Hi, I am</p>
+        <p class="hero-name">{site.name}</p>
+        <h1 class="hero-title"><span class="gradient-text">{site.headline}</span></h1>
+        <p class="hero-lead">
+          {site.role} at {site.school}. I build software and machine-learning systems, and make sure they hold up against attackers.
+        </p>
+        <SocialLinks />
+        <div class="hero-ctas">
+          <a href={withBase('/contact')} class="btn btn-primary">Get in touch</a>
+          <a href={withBase('/contact?reason=cv')} class="btn btn-ghost"><Icon name="file" size={18} /> Request my CV</a>
+        </div>
+        <dl class="stats panel">
+          {
+            stats.map((s) => (
+              <div class="stat">
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <HeroVisual
+        now={ongoing && { title: ongoing.data.title, tagline: ongoing.data.tagline, href: withBase(`/projects/${ongoing.id}/`) }}
+      />
+    </div>
+  </section>
+
+  <!-- ============ Domains ============ -->
+  <section class="section section--alt" id="domains">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>What I work on</h2>
+        <p>Every project is tagged with one or more of these. Pick one to see only its projects.</p>
+      </div>
+      <ul class="domain-grid">
+        {
+          cardDomains.map((d) => (
+            <li class="reveal">
+              <a class="domain panel" href={withBase(`/projects?domain=${d.id}`)}>
+                <span class="domain-icon">
+                  <Icon name={d.icon} size={24} />
+                </span>
+                <h3>{d.label}</h3>
+                <p>{d.blurb}</p>
+                <span class="domain-count">
+                  {domainCounts.get(d.id)} project{domainCounts.get(d.id) === 1 ? '' : 's'}
+                  <Icon name="arrow-right" size={16} />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+        <li class="reveal">
+          <a class="domain domain--all panel" href={withBase('/projects')}>
+            <span class="domain-icon">
+              <Icon name="layers" size={24} />
+            </span>
+            <h3>Everything</h3>
+            <p>All {projects.length} projects, filterable by domain, language, type and status.</p>
+            <span class="domain-count">
+              Browse all <Icon name="arrow-right" size={16} />
+            </span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ About ============ -->
+  <section class="section" id="about">
+    <div class="container about-grid">
+      <div class="about-copy reveal">
+        <p class="eyebrow">// about me</p>
+        <h2>A student who likes to measure things</h2>
+        {bio.slice(0, 2).map((para) => <p>{para}</p>)}
+        <div class="hero-ctas">
+          <a href={withBase('/about')} class="btn btn-primary">More about me</a>
+          <a href={withBase('/education')} class="btn btn-ghost">Education & learnings</a>
+        </div>
+      </div>
+      <ul class="facts panel reveal">
+        {
+          facts.map((f) => (
+            <li>
+              <span class="fact-icon">
+                <Icon name={f.icon} size={20} />
+              </span>
+              <span>
+                <span class="fact-label">{f.label}</span>
+                <span class="fact-value">{f.value}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="container">
+      <ul class="langs reveal" aria-label="Languages I work in">
+        {langs.map((name) => <li><span class="lang">{name}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ Portfolio ============ -->
+  <section class="section section--alt" id="portfolio">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Portfolio</h2>
+        <p>Personal, academic, research and freelance work. Private repositories are described here, and I'm happy to walk through the code.</p>
+      </div>
+
+      <div class="tabs" role="toolbar" aria-label="Filter projects by domain" data-home-tabs>
+        <button class="chip" type="button" aria-pressed="true" data-tab="">All</button>
+        {
+          activeDomains.map((d) => (
+            <button class="chip" type="button" aria-pressed="false" data-tab={d.id}>
+              {d.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="grid grid-3" data-home-grid data-limit={HOME_LIMIT} data-pinned={pinnedJson(projects)}>
+        {projects.map((p, i) => <ProjectCard project={p} eager={i < 3} />)}
+      </div>
+
+      <div class="more">
+        <a class="btn btn-ghost" href={withBase('/projects')} data-home-more>
+          <span data-more-label>See all {projects.length} projects</span> <Icon name="arrow-right" size={18} />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Education ============ -->
+  <section class="section" id="education">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Education & learnings</h2>
+        <p>Where I studied, and what I have been learning on my own.</p>
+      </div>
+      <div class="edu-grid">
+        <div class="panel edu-col reveal">
+          <h3><Icon name="graduation" size={20} /> Education</h3>
+          <ol class="mini-timeline">
+            {
+              education.map((e) => (
+                <li>
+                  <span class="mt-period">{e.period}</span>
+                  <span class="mt-title">{e.degree}</span>
+                  <span class="mt-org">{e.school}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+        <div class="panel edu-col reveal">
+          <h3><Icon name="book" size={20} /> Learning</h3>
+          <ol class="mini-timeline">
+            {
+              learnings.map((l) => (
+                <li>
+                  <span class="mt-period">{l.period}</span>
+                  <span class="mt-title">{l.title}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+      <div class="more">
+        <a href={withBase('/education')} class="link-arrow">Coursework and more <Icon name="arrow-right" /></a>
+        <a href={withBase('/experience')} class="link-arrow">Teaching, research and freelance work <Icon name="arrow-right" /></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Contact ============ -->
+  <section class="section section--alt" id="contact">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Contact me</h2>
+        <p>{site.availability} My CV is available on request: choose “CV request” below.</p>
+      </div>
+      <div class="contact-wrap reveal">
+        <ContactForm />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { orderCards, readPinned } from '../lib/order';
+
+  // Home portfolio: domain tabs, showing at most `limit` cards at a time.
+  const grid = document.querySelector<HTMLElement>('[data-home-grid]');
+  const pinned = readPinned(grid);
+  const defaultOrder = [...(grid?.querySelectorAll<HTMLElement>('[data-card]') ?? [])];
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-home-tabs] [data-tab]')];
+  const more = document.querySelector<HTMLAnchorElement>('[data-home-more]');
+  const moreBase = more?.getAttribute('href') ?? '';
+
+  function apply(domain: string) {
+    if (!grid) return;
+    const limit = Number(grid.dataset.limit ?? 6);
+    const cards = orderCards(grid, defaultOrder, pinned[domain]);
+    const matching = cards.filter((c) => !domain || (c.dataset.domains ?? '').split(' ').includes(domain));
+    cards.forEach((c) => (c.hidden = !matching.slice(0, limit).includes(c)));
+    tabs.forEach((t) => t.setAttribute('aria-pressed', String(t.dataset.tab === domain)));
+    if (more) {
+      more.href = domain ? `${moreBase}?domain=${domain}` : moreBase;
+      const label = tabs.find((t) => t.dataset.tab === domain)?.textContent?.trim();
+      const text = more.querySelector('[data-more-label]');
+      if (text) text.textContent = domain ? `See all ${matching.length} ${label} projects` : `See all ${cards.length} projects`;
+    }
+  }
+
+  tabs.forEach((t) => t.addEventListener('click', () => apply(t.dataset.tab ?? '')));
+  apply('');
+</script>
+
+<style>
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-top: calc(var(--header-h) + clamp(32px, 6vw, 72px));
+    padding-bottom: clamp(56px, 8vw, 96px);
+  }
+  .hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    gap: clamp(40px, 6vw, 80px);
+  }
+  .hello {
+    color: var(--muted);
+    font-size: 1.1rem;
+  }
+  .hero-name {
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+    font-weight: 700;
+    color: var(--text-2);
+    margin-top: 2px;
+  }
+  .hero-title {
+    font-size: clamp(2.6rem, 6.6vw, 4.6rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+    margin: 12px 0 18px;
+    text-wrap: balance;
+  }
+  .hero-lead {
+    color: var(--text-2);
+    font-size: 1.08rem;
+    max-width: 520px;
+    margin-bottom: 26px;
+  }
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 36px 0 0;
+    max-width: 520px;
+    padding: 18px 8px;
+  }
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 0 16px;
+  }
+  .stat + .stat {
+    border-left: 1px solid var(--border);
+  }
+  .stat dd {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--accent-2);
+    line-height: 1.1;
+  }
+  .stat dt {
+    margin-top: 4px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  /* Domains */
+  .domain-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(14px, 2vw, 20px);
+  }
+  .domain-grid > li {
+    display: flex;
+  }
+  .domain {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px 22px;
+    width: 100%;
+    transition:
+      border-color 0.25s,
+      transform 0.25s,
+      background-color 0.25s;
+  }
+  .domain:hover {
+    border-color: var(--accent-line);
+    transform: translateY(-3px);
+    background: var(--surface-2);
+  }
+  .domain-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent-2);
+    margin-bottom: 6px;
+  }
+  .domain h3 {
+    font-size: 1.08rem;
+  }
+  .domain p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+    flex: 1;
+  }
+  .domain-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-2);
+  }
+  .domain--all {
+    background: linear-gradient(135deg, rgb(47 111 232 / 0.22), rgb(56 189 248 / 0.08)), var(--surface);
+    border-color: var(--accent-line);
+  }
+
+  /* About */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: clamp(32px, 5vw, 64px);
+    align-items: center;
+  }
+  .about-copy h2 {
+    font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+    margin-bottom: 18px;
+  }
+  .about-copy p:not(.eyebrow) {
+    color: var(--text-2);
+  }
+  .about-copy p + p {
+    margin-top: 14px;
+  }
+  .facts {
+    padding: 8px 22px;
+  }
+  .facts li {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 16px 0;
+  }
+  .facts li + li {
+    border-top: 1px solid var(--border);
+  }
+  .fact-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--accent-soft);
+    color: var(--accent-2);
+  }
+  .fact-label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .fact-value {
+    display: block;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .langs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 12px;
+    margin-top: clamp(40px, 5vw, 64px);
+  }
+  .lang {
+    display: inline-block;
+    padding: 9px 18px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--text-2);
+    transition:
+      border-color 0.2s,
+      color 0.2s,
+      transform 0.2s;
+  }
+
+  /* Portfolio */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px 32px;
+    margin-top: 36px;
+  }
+
+  /* Education */
+  .edu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(16px, 2vw, 24px);
+  }
+  .edu-col {
+    padding: clamp(22px, 3vw, 32px);
+  }
+  .edu-col h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.1rem;
+    margin-bottom: 18px;
+    color: var(--text);
+  }
+  .edu-col h3 :global(svg) {
+    color: var(--accent-2);
+  }
+  .mini-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .mini-timeline li {
+    position: relative;
+    display: grid;
+    padding: 0 0 18px 22px;
+    border-left: 1px solid var(--border-strong);
+    margin-left: 5px;
+  }
+  .mini-timeline li:last-child {
+    padding-bottom: 0;
+    border-left-color: transparent;
+  }
+  .mini-timeline li::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 5px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--accent);
+  }
+  .mt-period {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--accent-2);
+  }
+  .mt-title {
+    font-weight: 700;
+  }
+  .mt-org {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .contact-wrap {
+    max-width: 820px;
+    margin-inline: auto;
+  }
+
+  @media (max-width: 1080px) {
+    .domain-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 900px) {
+    .hero-grid,
+    .about-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-grid :global(.visual) {
+      width: min(86%, 420px);
+      margin-top: 8px;
+    }
+    .edu-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 720px) {
+    /* One swipeable row of tabs instead of four wrapped rows. */
+    .tabs {
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      padding-bottom: 2px;
+    }
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .tabs .chip {
+      flex: none;
+    }
+  }
+  @media (max-width: 560px) {
+    /* Compact two-column domain tiles: icon, name, count. */
+    .domain-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .domain {
+      padding: 16px 14px;
+      gap: 6px;
+    }
+    .domain p {
+      display: none;
+    }
+    .domain h3 {
+      font-size: 0.95rem;
+      flex: 1;
+    }
+    .domain-icon {
+      width: 40px;
+      height: 40px;
+      margin-bottom: 2px;
+    }
+    .domain-count {
+      font-size: 0.78rem;
+    }
+    .stat {
+      padding: 0 10px;
+    }
+    .stat dd {
+      font-size: 1.35rem;
+    }
+    .ring {
+      --size: 80px;
+    }
+    .hero-ctas .btn {
+      flex: 1 1 auto;
+    }
+  }
+</style>

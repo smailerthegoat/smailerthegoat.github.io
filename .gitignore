@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+.DS_Store
+# local audit logs written by shell hooks, not site content
+analysis/

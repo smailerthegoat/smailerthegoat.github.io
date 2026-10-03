@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { withBase } from '../lib/url';
+---
+
+<Base title="Page not found">
+  <section class="page-hero nf">
+    <div class="glow" style="width:640px;height:640px;left:50%;top:-200px;transform:translateX(-50%)" aria-hidden="true"></div>
+    <div class="container" style="position:relative">
+      <p class="code gradient-text">404</p>
+      <h1>This page doesn't exist</h1>
+      <p class="lead">The link may be old, or the project may have moved.</p>
+      <div class="ctas">
+        <a href={withBase('/')} class="btn btn-primary">Back home</a>
+        <a href={withBase('/projects')} class="btn btn-ghost">Browse projects</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    text-align: center;
+    min-height: 70vh;
+    display: grid;
+    place-items: center;
+  }
+  .nf .lead {
+    margin-inline: auto;
+  }
+  .code {
+    font-size: clamp(4rem, 14vw, 8rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .ctas {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+</style>

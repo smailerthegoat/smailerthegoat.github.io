@@ -1,0 +1,37 @@
+---
+import { site } from '../data/site';
+import { withBase } from '../lib/url';
+---
+
+<a href={withBase('/')} class="logo" aria-label={`${site.name}, home`}>
+  <span class="logo-mark" aria-hidden="true">
+    <svg viewBox="0 0 32 32" width="32" height="32">
+      <defs>
+        <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#2f6fe8" />
+          <stop offset="1" stop-color="#38bdf8" />
+        </linearGradient>
+      </defs>
+      <rect width="32" height="32" rx="9" fill="url(#logo-grad)" />
+      <path d="M10 9.5v13M15.5 9.5v13M15.5 16h6.5M22 9.5v13" stroke="#fff" stroke-width="2.6" stroke-linecap="round" />
+    </svg>
+  </span>
+  <span class="logo-text">{site.firstName}<span class="logo-dot">.</span></span>
+</a>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+  }
+  .logo-mark svg {
+    display: block;
+  }
+  .logo-dot {
+    color: var(--accent-2);
+  }
+</style>

@@ -1,0 +1,295 @@
+---
+// A static site can't send mail, so the form composes the message and opens
+// the visitor's own mail client. Nothing passes through this site.
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+
+// `key` is what ?reason= in the URL preselects, e.g. /contact?reason=cv.
+const reasons = [
+  { key: 'internship', label: 'Internship opportunity', placeholder: 'What would you like to talk about?' },
+  { key: 'cv', label: 'CV request', placeholder: 'Tell me a bit about the role and I will email you my CV.' },
+  { key: 'collaboration', label: 'Research or project collaboration', placeholder: 'What would you like to work on?' },
+  { key: 'project', label: 'Question about a project', placeholder: 'Which project, and what would you like to know?' },
+  { key: 'other', label: 'Something else', placeholder: 'What would you like to talk about?' },
+];
+---
+
+<form class="contact-form panel" id="contact-form" data-contact-form data-to={site.email} novalidate>
+  <div class="row">
+    <label class="field">
+      <span>Name</span>
+      <input name="name" type="text" autocomplete="name" required placeholder="Your name" />
+    </label>
+    <label class="field">
+      <span>Email</span>
+      <input name="email" type="email" autocomplete="email" required placeholder="you@company.com" />
+    </label>
+  </div>
+  <div class="row">
+    <label class="field">
+      <span>Organisation <em>(optional)</em></span>
+      <input name="org" type="text" autocomplete="organization" placeholder="Company, lab or team" />
+    </label>
+    <label class="field">
+      <span>Reason</span>
+      <select name="reason" data-reason>
+        {
+          reasons.map((r) => (
+            <option value={r.key} data-placeholder={r.placeholder}>
+              {r.label}
+            </option>
+          ))
+        }
+      </select>
+    </label>
+  </div>
+  <label class="field">
+    <span>Message</span>
+    <textarea name="message" rows="5" required placeholder={reasons[0].placeholder}></textarea>
+  </label>
+  <div class="form-foot">
+    <p class="form-note" data-form-note>
+      Opens your email app with the message ready to send. Nothing is stored or sent by this site.
+    </p>
+    <button class="btn btn-primary" type="submit"><Icon name="send" size={18} /> Send</button>
+  </div>
+
+  <!-- Shown only if the mail client never took over: this form hands the
+       message to an email app and has no other way to deliver it, so a visitor
+       without one configured would otherwise click Send and watch nothing
+       happen. -->
+  <div class="fallback" data-fallback hidden>
+    <p class="fallback-title">Did your email app not open?</p>
+    <p class="fallback-body">
+      Nothing was sent. Copy the message and email it to
+      <a href={`mailto:${site.email}`}>{site.email}</a>.
+    </p>
+    <div class="fallback-actions">
+      <button class="btn btn-ghost btn-sm" type="button" data-copy="address">Copy address</button>
+      <button class="btn btn-ghost btn-sm" type="button" data-copy="message">Copy message</button>
+    </div>
+  </div>
+</form>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
+    const note = form.querySelector<HTMLElement>('[data-form-note]');
+    const defaultNote = note?.textContent ?? '';
+    const reason = form.querySelector<HTMLSelectElement>('[data-reason]');
+    const message = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+    const fallback = form.querySelector<HTMLElement>('[data-fallback]');
+    let fallbackTimer = 0;
+    let lastMessage = '';
+
+    // The message hint follows the chosen reason; ?reason=cv preselects one.
+    const syncPlaceholder = () => {
+      const hint = reason?.selectedOptions[0]?.dataset.placeholder;
+      if (message && hint) message.placeholder = hint;
+    };
+    const selectReason = (value: string | null) => {
+      if (!reason || !value) return false;
+      if (![...reason.options].some((o) => o.value === value)) return false;
+      reason.value = value;
+      syncPlaceholder();
+      return true;
+    };
+
+    selectReason(new URLSearchParams(location.search).get('reason'));
+    syncPlaceholder();
+    reason?.addEventListener('change', syncPlaceholder);
+
+    // A link like /contact?reason=cv only preselects on a page load. Once the
+    // URL already says reason=cv, clicking the same link again is a
+    // same-document navigation -- the browser moves to the anchor and nothing
+    // else happens -- so someone who changed the dropdown and clicked the link
+    // a second time saw it keep their changed value and conclude the button was
+    // broken. Handle the click here instead of relying on the navigation.
+    document.querySelectorAll<HTMLAnchorElement>('a[href*="reason="]').forEach((link) => {
+      link.addEventListener('click', (event) => {
+        const value = new URL(link.href, location.href).searchParams.get('reason');
+        if (!selectReason(value)) return; // unknown reason: let the link navigate
+        event.preventDefault();
+        history.replaceState(null, '', `?reason=${value}#${form.id || 'contact-form'}`);
+        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        reason?.focus({ preventScroll: true });
+      });
+    });
+    // execCommand is the fallback for the fallback: the clipboard API needs a
+    // secure context, and someone opening the page over plain http would
+    // otherwise find the copy button silently dead too.
+    const copy = async (text: string) => {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        const scratch = document.createElement('textarea');
+        scratch.value = text;
+        scratch.setAttribute('readonly', '');
+        scratch.style.position = 'fixed';
+        scratch.style.opacity = '0';
+        document.body.appendChild(scratch);
+        scratch.select();
+        const copied = document.execCommand?.('copy') ?? false;
+        scratch.remove();
+        return copied;
+      }
+    };
+
+    fallback?.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const what = button.dataset.copy === 'address' ? (form.dataset.to ?? '') : lastMessage;
+        const label = button.textContent ?? '';
+        button.textContent = (await copy(what)) ? 'Copied' : 'Press Ctrl+C';
+        window.setTimeout(() => { button.textContent = label; }, 2000);
+      });
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const invalid = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')].find(
+        (el) => !el.value.trim() || !el.checkValidity(),
+      );
+      if (invalid) {
+        invalid.focus();
+        if (note) {
+          note.textContent = 'Please fill in your name, a valid email and a message.';
+          note.classList.add('is-error');
+        }
+        return;
+      }
+      const data = new FormData(form);
+      const get = (k: string) => String(data.get(k) ?? '').trim();
+      const reasonLabel = reason?.selectedOptions[0]?.textContent?.trim() ?? '';
+      const subject = `${reasonLabel}: ${get('name')}${get('org') ? ` (${get('org')})` : ''}`;
+      const body = `${get('message')}\n\n${get('name')}\n${get('email')}${get('org') ? `\n${get('org')}` : ''}`;
+      window.location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      if (note) {
+        note.textContent = defaultNote;
+        note.classList.remove('is-error');
+      }
+
+      // Handing off to a mail client is not observable: there is no event for
+      // "the operating system opened something". What is observable is that a
+      // handoff normally takes the page out of focus. If we are still focused
+      // and visible a moment later, nothing opened -- so offer the address and
+      // the text rather than leaving a visitor staring at a form that appears
+      // to have done nothing.
+      lastMessage = `${body}`;
+      window.clearTimeout(fallbackTimer);
+      fallbackTimer = window.setTimeout(() => {
+        if (document.visibilityState === 'visible' && document.hasFocus()) {
+          fallback?.removeAttribute('hidden');
+        }
+      }, 1200);
+    });
+  });
+</script>
+
+<style>
+  .contact-form {
+    display: grid;
+    gap: 18px;
+    padding: clamp(20px, 3vw, 32px);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .field {
+    display: grid;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .field em {
+    font-style: normal;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  input,
+  select,
+  textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 400;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #5d687c;
+  }
+  input:focus,
+  select:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  textarea {
+    resize: vertical;
+    min-height: 130px;
+  }
+  .form-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .form-note {
+    font-size: 0.82rem;
+    color: var(--muted);
+    max-width: 440px;
+  }
+  .fallback {
+    margin-top: 18px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+  }
+  .fallback-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+  .fallback-body {
+    margin-top: 6px;
+    color: var(--text-2);
+    font-size: 0.9rem;
+  }
+  .fallback-body a {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .fallback-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
+
+  .form-note.is-error {
+    color: var(--warn);
+  }
+  @media (max-width: 640px) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+    .form-foot .btn {
+      width: 100%;
+    }
+  }
+</style>

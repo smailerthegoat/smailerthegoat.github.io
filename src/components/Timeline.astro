@@ -1,0 +1,149 @@
+---
+import { withBase } from '../lib/url';
+import Icon from './Icon.astro';
+
+interface Item {
+  period: string;
+  title: string;
+  org?: string;
+  place?: string;
+  text?: string;
+  notes?: string[];
+  project?: string;
+  /** An outside page: an association, an organiser, a course. */
+  link?: { href: string; label: string };
+}
+
+interface Props {
+  items: Item[];
+}
+
+const { items } = Astro.props;
+---
+
+<ol class="timeline">
+  {
+    items.map((it) => (
+      <li class="t-item reveal">
+        <span class="t-dot" aria-hidden="true" />
+        <div class="t-card panel">
+          <p class="t-period">{it.period}</p>
+          <h3 class="t-title">{it.title}</h3>
+          {(it.org || it.place) && (
+            <p class="t-org">
+              {it.org}
+              {it.place && <span class="t-place"> · {it.place}</span>}
+            </p>
+          )}
+          {it.text && <p class="t-text">{it.text}</p>}
+          {it.notes && (
+            <ul class="t-notes">
+              {it.notes.map((n) => (
+                <li>{n}</li>
+              ))}
+            </ul>
+          )}
+          {it.project && (
+            <a class="link-arrow t-link" href={withBase(`/projects/${it.project}/`)}>
+              See the project <Icon name="arrow-right" />
+            </a>
+          )}
+          {it.link && (
+            <a class="link-arrow t-link" href={it.link.href} target="_blank" rel="noopener">
+              {it.link.label} <Icon name="arrow-up-right" />
+            </a>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    position: relative;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 7px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: linear-gradient(var(--accent), var(--border) 85%);
+    border-radius: 2px;
+  }
+  .t-item {
+    position: relative;
+    padding-left: 34px;
+  }
+  .t-item + .t-item {
+    margin-top: 18px;
+  }
+  .t-dot {
+    position: absolute;
+    left: 0;
+    top: 22px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 3px solid var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+  .t-card {
+    padding: 20px 22px;
+  }
+  .t-period {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--accent-2);
+  }
+  .t-title {
+    font-size: 1.15rem;
+    margin-top: 4px;
+  }
+  .t-org {
+    color: var(--text-2);
+    font-weight: 600;
+    font-size: 0.93rem;
+    margin-top: 2px;
+  }
+  .t-place {
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .t-text {
+    margin-top: 10px;
+    color: var(--text-2);
+    font-size: 0.95rem;
+  }
+  .t-notes {
+    margin-top: 10px;
+    display: grid;
+    gap: 6px;
+  }
+  .t-notes li {
+    position: relative;
+    padding-left: 18px;
+    color: var(--text-2);
+    font-size: 0.93rem;
+  }
+  .t-notes li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.68em;
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .t-link {
+    margin-top: 12px;
+    font-size: 0.9rem;
+  }
+</style>

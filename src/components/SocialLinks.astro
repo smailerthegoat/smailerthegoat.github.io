@@ -1,0 +1,61 @@
+---
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  size?: 'sm' | 'md';
+}
+const { size = 'md' } = Astro.props;
+
+const links = [
+  { href: site.github, label: 'GitHub', icon: 'github' },
+  site.linkedin && { href: site.linkedin, label: 'LinkedIn', icon: 'linkedin' },
+  { href: `mailto:${site.email}`, label: 'Email', icon: 'mail' },
+].filter(Boolean) as { href: string; label: string; icon: string }[];
+---
+
+<ul class:list={['socials', `socials--${size}`]}>
+  {
+    links.map((l) => (
+      <li>
+        <a
+          href={l.href}
+          aria-label={l.label}
+          title={l.label}
+          {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}
+        >
+          <Icon name={l.icon} size={size === 'sm' ? 16 : 18} />
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .socials {
+    display: flex;
+    gap: 10px;
+  }
+  .socials a {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--border-strong);
+    color: var(--text-2);
+    transition:
+      color 0.2s,
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+  .socials--sm a {
+    width: 36px;
+    height: 36px;
+  }
+  .socials a:hover {
+    color: #fff;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+</style>

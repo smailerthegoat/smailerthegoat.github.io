@@ -1,0 +1,141 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactForm from '../components/ContactForm.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { withBase } from '../lib/url';
+
+const channels = [
+  { icon: 'mail', label: 'Email', value: site.email, href: `mailto:${site.email}` },
+  { icon: 'graduation', label: 'University email', value: site.schoolEmail, href: `mailto:${site.schoolEmail}` },
+  { icon: 'github', label: 'GitHub', value: `github.com/${site.githubHandle}`, href: site.github },
+  site.linkedin && { icon: 'linkedin', label: 'LinkedIn', value: 'LinkedIn profile', href: site.linkedin },
+  { icon: 'map-pin', label: 'Location', value: site.location },
+].filter(Boolean) as { icon: string; label: string; value: string; href?: string }[];
+---
+
+<Base title="Contact" description="Get in touch with Ismail Hammami about internships, research or collaboration.">
+  <section class="page-hero">
+    <div class="glow" style="width:640px;height:640px;right:-200px;top:-240px" aria-hidden="true"></div>
+    <div class="container" style="position:relative">
+      <p class="eyebrow">// contact</p>
+      <h1>Let's <span class="gradient-text">talk</span></h1>
+      <p class="lead">{site.availability} I'm also glad to walk through the code of any private project.</p>
+    </div>
+  </section>
+
+  <section class="container contact-grid">
+    <ContactForm />
+    <aside class="panel channels">
+      <div class="cv-note">
+        <p class="cv-title"><Icon name="file" size={18} /> Looking for my CV?</p>
+        <p>Send me a quick message about the role and I'll email it to you.</p>
+        <a class="link-arrow" href={withBase('/contact?reason=cv#contact-form')}>Request it <Icon name="arrow-right" /></a>
+      </div>
+      <ul>
+        {
+          channels.map((c) => (
+            <li>
+              <span class="c-icon">
+                <Icon name={c.icon} size={20} />
+              </span>
+              <span>
+                <span class="c-label">{c.label}</span>
+                {c.href ? (
+                  <a
+                    class="c-value"
+                    href={c.href}
+                    {...(c.href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {})}
+                  >
+                    {c.value}
+                  </a>
+                ) : (
+                  <span class="c-value">{c.value}</span>
+                )}
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+      <SocialLinks />
+    </aside>
+  </section>
+</Base>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: clamp(20px, 3vw, 32px);
+    align-items: start;
+    padding-bottom: clamp(64px, 9vw, 112px);
+  }
+  .channels {
+    padding: 24px;
+    display: grid;
+    gap: 22px;
+  }
+  .cv-note {
+    display: grid;
+    gap: 8px;
+    padding: 16px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--accent-line);
+    background: var(--accent-soft);
+    font-size: 0.9rem;
+    color: var(--text-2);
+  }
+  .cv-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .cv-title :global(svg) {
+    color: var(--accent-2);
+  }
+  .cv-note .link-arrow {
+    font-size: 0.88rem;
+  }
+  .channels ul {
+    display: grid;
+    gap: 18px;
+  }
+  .channels li {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    min-width: 0;
+  }
+  .c-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent-2);
+  }
+  .c-label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .c-value {
+    display: block;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  a.c-value:hover {
+    color: var(--accent-2);
+  }
+  @media (max-width: 900px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

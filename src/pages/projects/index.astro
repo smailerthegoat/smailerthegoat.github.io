@@ -1,0 +1,329 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Icon from '../../components/Icon.astro';
+import { domains, projectTypes } from '../../data/domains';
+import { getProjects, countBy, pinnedJson } from '../../lib/projects';
+
+const projects = await getProjects();
+const domainCounts = countBy(projects, (p) => p.data.domains);
+const typeCounts = countBy(projects, (p) => [p.data.type]);
+const statusCounts = countBy(projects, (p) => [p.data.status]);
+
+const groups = [
+  {
+    key: 'domain',
+    label: 'Domain',
+    options: domains
+      .filter((d) => domainCounts.has(d.id))
+      .map((d) => ({ value: d.id, label: d.label, count: domainCounts.get(d.id) ?? 0 })),
+  },
+  {
+    key: 'type',
+    label: 'Type',
+    options: Object.entries(projectTypes)
+      .filter(([k]) => typeCounts.has(k))
+      .map(([k, label]) => ({ value: k, label, count: typeCounts.get(k) ?? 0 })),
+  },
+  {
+    key: 'status',
+    label: 'Status',
+    options: [
+      { value: 'ongoing', label: 'Ongoing', count: statusCounts.get('ongoing') ?? 0 },
+      { value: 'completed', label: 'Completed', count: statusCounts.get('completed') ?? 0 },
+    ].filter((o) => o.count > 0),
+  },
+];
+---
+
+<Base title="Projects" description="All of Ismail Hammami's projects, filterable by domain, programming language, type and status.">
+  <section class="page-hero">
+    <div class="glow" style="width:640px;height:640px;right:-200px;top:-240px" aria-hidden="true"></div>
+    <div class="container" style="position:relative">
+      <p class="eyebrow">// portfolio</p>
+      <h1>Projects</h1>
+      <p class="lead">
+        {projects.length} projects across cybersecurity, AI/ML engineering, AI security & safety, decentralized systems and more.
+        Filters combine, and the URL updates as you click, so a filtered view can be shared.
+      </p>
+    </div>
+  </section>
+
+  <section class="container projects-wrap">
+    <div class="filters panel" data-filters>
+      <label class="search">
+        <Icon name="search" size={18} />
+        <span class="sr-only">Search projects</span>
+        <input type="search" placeholder="Search: fuzzing, PyTorch, blockchain…" data-search autocomplete="off" />
+      </label>
+
+      {
+        groups.map((g) => (
+          <div class="group" role="group" aria-labelledby={`g-${g.key}`}>
+            <span class="group-label" id={`g-${g.key}`}>
+              {g.label}
+            </span>
+            <div class="group-chips">
+              {g.options.map((o) => (
+                <button class="chip" type="button" aria-pressed="false" data-group={g.key} data-value={o.value}>
+                  {o.label}
+                  <span class="count" data-count>
+                    {o.count}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+
+      <div class="filters-foot">
+        <p class="result" aria-live="polite" data-result>Showing all {projects.length} projects</p>
+        <button class="btn btn-ghost btn-sm" type="button" data-reset hidden>
+          <Icon name="x" size={16} /> Clear filters
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-3 results" data-grid data-pinned={pinnedJson(projects)}>
+      {projects.map((p, i) => <ProjectCard project={p} eager={i < 3} headingLevel="h2" />)}
+    </div>
+
+    <div class="empty panel" data-empty hidden>
+      <Icon name="filter" size={28} />
+      <p>No project matches all of these filters.</p>
+      <button class="btn btn-primary btn-sm" type="button" data-reset>Clear filters</button>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { orderCards, readPinned } from '../../lib/order';
+
+  type Group = 'domain' | 'lang' | 'type' | 'status';
+  const GROUPS: Group[] = ['domain', 'lang', 'type', 'status'];
+  const ATTR: Record<Group, string> = { domain: 'domains', lang: 'langs', type: 'type', status: 'status' };
+
+  const grid = document.querySelector<HTMLElement>('[data-grid]');
+  const pinned = readPinned(grid);
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-grid] [data-card]')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-filters] [data-group]')];
+  const search = document.querySelector<HTMLInputElement>('[data-search]');
+  const result = document.querySelector<HTMLElement>('[data-result]');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+  const resets = [...document.querySelectorAll<HTMLButtonElement>('[data-reset]')];
+
+  const known = Object.fromEntries(
+    GROUPS.map((g) => [g, new Set(chips.filter((c) => c.dataset.group === g).map((c) => c.dataset.value!))]),
+  ) as Record<Group, Set<string>>;
+
+  const state = Object.fromEntries(GROUPS.map((g) => [g, new Set<string>()])) as Record<Group, Set<string>>;
+  let query = '';
+
+  const values = (card: HTMLElement, g: Group) => (card.dataset[ATTR[g]] ?? '').split(' ');
+
+  function matches(card: HTMLElement, except?: Group) {
+    for (const g of GROUPS) {
+      if (g === except || state[g].size === 0) continue;
+      if (!values(card, g).some((v) => state[g].has(v))) return false;
+    }
+    if (query) {
+      const text = card.dataset.search ?? '';
+      if (!query.split(/\s+/).every((t) => text.includes(t))) return false;
+    }
+    return true;
+  }
+
+  function readUrl() {
+    const params = new URLSearchParams(location.search);
+    for (const g of GROUPS) {
+      state[g].clear();
+      for (const v of (params.get(g) ?? '').split(',')) if (known[g].has(v)) state[g].add(v);
+    }
+    query = (params.get('q') ?? '').trim().toLowerCase();
+    if (search) search.value = params.get('q') ?? '';
+  }
+
+  function writeUrl() {
+    const params = new URLSearchParams();
+    for (const g of GROUPS) if (state[g].size) params.set(g, [...state[g]].join(','));
+    if (query) params.set('q', query);
+    const qs = params.toString().replace(/%2C/g, ',');
+    history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+  }
+
+  function render() {
+    // A single selected domain puts its pinned projects first.
+    const only = state.domain.size === 1 ? [...state.domain][0] : '';
+    if (grid) orderCards(grid, cards, pinned[only]);
+    let shown = 0;
+    for (const card of cards) {
+      const ok = matches(card);
+      card.hidden = !ok;
+      if (ok) shown++;
+    }
+    for (const chip of chips) {
+      const g = chip.dataset.group as Group;
+      const v = chip.dataset.value!;
+      const n = cards.filter((c) => matches(c, g) && values(c, g).includes(v)).length;
+      chip.setAttribute('aria-pressed', String(state[g].has(v)));
+      chip.classList.toggle('is-empty', n === 0);
+      const count = chip.querySelector('[data-count]');
+      if (count) count.textContent = String(n);
+    }
+    const active = GROUPS.some((g) => state[g].size) || query !== '';
+    if (result) {
+      result.textContent = active
+        ? `Showing ${shown} of ${cards.length} projects`
+        : `Showing all ${cards.length} projects`;
+    }
+    if (empty) empty.hidden = shown !== 0;
+    resets[0].hidden = !active;
+  }
+
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () => {
+      const set = state[chip.dataset.group as Group];
+      const v = chip.dataset.value!;
+      set.has(v) ? set.delete(v) : set.add(v);
+      writeUrl();
+      render();
+    }),
+  );
+
+  let t: number | undefined;
+  search?.addEventListener('input', () => {
+    clearTimeout(t);
+    t = window.setTimeout(() => {
+      query = search.value.trim().toLowerCase();
+      writeUrl();
+      render();
+    }, 120);
+  });
+
+  resets.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      GROUPS.forEach((g) => state[g].clear());
+      query = '';
+      if (search) search.value = '';
+      writeUrl();
+      render();
+    }),
+  );
+
+  readUrl();
+  render();
+</script>
+
+<style>
+  .projects-wrap {
+    padding-bottom: clamp(64px, 9vw, 112px);
+  }
+  .filters {
+    display: grid;
+    gap: 16px;
+    padding: clamp(16px, 2.5vw, 24px);
+    margin-bottom: 28px;
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .search:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    height: 46px;
+    border: 0;
+    background: transparent;
+    outline: none;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+  .group {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    align-items: start;
+    gap: 12px;
+  }
+  .group-label {
+    padding-top: 9px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .group-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .group-chips .chip {
+    min-height: 36px;
+    padding: 6px 14px;
+    font-size: 0.84rem;
+  }
+  .filters-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    min-height: 50px;
+  }
+  .result {
+    font-size: 0.9rem;
+    color: var(--text-2);
+    font-weight: 600;
+  }
+  .empty {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--muted);
+  }
+  .empty[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 720px) {
+    .group {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .group-label {
+      padding-top: 0;
+    }
+    /* One swipeable row per group instead of a tall wall of chips. */
+    .group-chips {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-inline: calc(-1 * clamp(16px, 2.5vw, 24px));
+      padding-inline: clamp(16px, 2.5vw, 24px);
+      padding-bottom: 2px;
+    }
+    .group-chips::-webkit-scrollbar {
+      display: none;
+    }
+    .group-chips .chip {
+      flex: none;
+    }
+  }
+</style>

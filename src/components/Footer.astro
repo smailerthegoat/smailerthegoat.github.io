@@ -1,0 +1,84 @@
+---
+import { nav, site } from '../data/site';
+import { withBase } from '../lib/url';
+import Logo from './Logo.astro';
+import SocialLinks from './SocialLinks.astro';
+import Icon from './Icon.astro';
+
+const year = new Date().getUTCFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <Logo />
+    <nav aria-label="Footer">
+      <ul class="footer-nav">
+        {
+          nav.map((item) => (
+            <li>
+              <a href={withBase(item.href)}>{item.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <SocialLinks size="sm" />
+    <p class="footer-contact">
+      <a href={`mailto:${site.email}`}><Icon name="mail" size={16} /> {site.email}</a>
+      <span><Icon name="map-pin" size={16} /> {site.location}</span>
+    </p>
+    <p class="footer-legal">© {year} {site.name}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    background: var(--bg-2);
+    padding: 48px 0 28px;
+  }
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    text-align: center;
+  }
+  .footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 24px;
+  }
+  .footer-nav a {
+    color: var(--text-2);
+    font-size: 0.92rem;
+  }
+  .footer-nav a:hover {
+    color: #fff;
+  }
+  .footer-contact {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 28px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .footer-contact a,
+  .footer-contact span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .footer-contact a:hover {
+    color: #fff;
+  }
+  .footer-legal {
+    width: 100%;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+</style>

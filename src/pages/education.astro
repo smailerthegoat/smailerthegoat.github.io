@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import Timeline from '../components/Timeline.astro';
+import Icon from '../components/Icon.astro';
+import { education, coursework, learnings } from '../data/profile';
+
+const eduItems = education.map((e) => ({
+  period: e.period,
+  title: e.degree,
+  org: e.school,
+  place: e.place,
+  notes: e.notes,
+}));
+---
+
+<Base title="Education & learnings" description="Ismail Hammami's education at EPFL and ETH Zürich, coursework, and self-directed learning in cybersecurity and AI.">
+  <section class="page-hero">
+    <div class="glow" style="width:640px;height:640px;left:-240px;top:-220px" aria-hidden="true"></div>
+    <div class="container" style="position:relative">
+      <p class="eyebrow">// education & learnings</p>
+      <h1>Education & <span class="gradient-text">learnings</span></h1>
+    </div>
+  </section>
+
+  <section class="section section--alt" style="padding-top:clamp(48px,6vw,72px)">
+    <div class="container two-col">
+      <div>
+        <h2 class="col-title"><Icon name="graduation" size={22} /> Education</h2>
+        <Timeline items={eduItems} />
+      </div>
+      <div>
+        <h2 class="col-title"><Icon name="book" size={22} /> Learning beyond class</h2>
+        <Timeline items={learnings} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <h2>Coursework</h2>
+        <p>Selected courses from the bachelor and the master, grouped by area.</p>
+      </div>
+      <div class="courses">
+        {
+          coursework.map((c) => (
+            <div class="panel course reveal">
+              <span class="course-icon">
+                <Icon name={c.icon} size={22} />
+              </span>
+              <h3>{c.area}</h3>
+              <ul>
+                {c.items.map((i) => (
+                  <li>{i}</li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(32px, 5vw, 56px);
+    align-items: start;
+  }
+  .col-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.5rem;
+    margin-bottom: 24px;
+  }
+  .col-title :global(svg) {
+    color: var(--accent-2);
+  }
+  .courses {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 16px;
+  }
+  .course {
+    padding: 22px;
+  }
+  .course-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent-2);
+    margin-bottom: 14px;
+  }
+  .course h3 {
+    font-size: 1.08rem;
+    margin-bottom: 12px;
+  }
+  .course ul {
+    display: grid;
+    gap: 8px;
+  }
+  .course li {
+    position: relative;
+    padding-left: 16px;
+    color: var(--text-2);
+    font-size: 0.93rem;
+  }
+  .course li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.66em;
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  @media (max-width: 900px) {
+    .two-col {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

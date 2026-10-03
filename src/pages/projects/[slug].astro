@@ -1,0 +1,351 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ProjectCover from '../../components/ProjectCover.astro';
+import Icon from '../../components/Icon.astro';
+import { domainById, projectTypes } from '../../data/domains';
+import { getProjects, langKey, type Project } from '../../lib/projects';
+import { withBase } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      prev: projects[i - 1] ?? null,
+      next: projects[i + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  prev: Project | null;
+  next: Project | null;
+}
+
+const { project, prev, next } = Astro.props;
+const p = project.data;
+const { Content } = await render(project);
+
+const meta = [
+  { label: 'Period', value: p.period },
+  { label: 'Type', value: projectTypes[p.type] },
+  p.context && { label: 'Context', value: p.context },
+  p.team && { label: 'Team', value: p.team },
+  p.role && { label: 'My role', value: p.role },
+].filter(Boolean) as { label: string; value: string }[];
+---
+
+<Base title={p.title} description={`${p.title}: ${p.tagline} ${p.summary}`}>
+  <article>
+    <header class="page-hero project-hero">
+      <div class="glow" style="width:620px;height:620px;left:-220px;top:-240px" aria-hidden="true"></div>
+      <div class="container" style="position:relative">
+        <a href={withBase('/projects')} class="back"><Icon name="arrow-left" size={16} /> All projects</a>
+        <p class="domains">
+          {
+            p.domains.map((d, i) => (
+              <>
+                {i > 0 && <span aria-hidden="true"> · </span>}
+                <a href={withBase(`/projects?domain=${d}`)}>{domainById[d].label}</a>
+              </>
+            ))
+          }
+        </p>
+        <h1>{p.title}</h1>
+        <p class="lead">{p.tagline}</p>
+        <div class="badges">
+          {p.status === 'ongoing' && <span class="badge badge--ongoing">Ongoing</span>}
+          <span class="badge">{projectTypes[p.type]}</span>
+          <span class="badge">{p.year}</span>
+          {
+            p.visibility === 'private' ? (
+              <span class="badge">
+                <Icon name="lock" size={12} /> Private repository
+              </span>
+            ) : (
+              p.showOpenSource && <span class="badge">Open source</span>
+            )
+          }
+        </div>
+        <div class="actions">
+          {
+            p.live && (
+              <a href={p.live} class="btn btn-primary" target="_blank" rel="noopener">
+                <Icon name="play" size={18} /> Live demo
+              </a>
+            )
+          }
+          {
+            p.repo && (
+              <a href={p.repo} class:list={['btn', p.live ? 'btn-ghost' : 'btn-primary']} target="_blank" rel="noopener">
+                <Icon name="github" size={18} /> Source code
+              </a>
+            )
+          }
+          {
+            /* Offered whenever there is no source link to follow, not only for a
+               private repository: a team project whose code lives under someone
+               else's account leaves a reader with the same question and no way
+               to ask it. */
+            (p.visibility === 'private' || !p.repo) && (
+              <a href={withBase('/contact')} class="btn btn-ghost">
+                <Icon name="mail" size={18} /> Ask for a code walkthrough
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </header>
+
+    <div class="container">
+      {
+        p.cover && (
+          <div class="cover-frame">
+            <ProjectCover id={project.id} title={p.title} domain={p.domains[0]} cover={p.cover} eager />
+          </div>
+        )
+      }
+
+      <p class="summary">{p.summary}</p>
+
+      {
+        p.highlights.length > 0 && (
+          <ul class="highlights">
+            {p.highlights.map((h) => (
+              <li class="panel">
+                <span class="h-value">{h.value}</span>
+                <span class="h-label">{h.label}</span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+
+      <div class="layout">
+        <div class="prose">
+          <Content />
+        </div>
+
+        <aside class="side">
+          <div class="panel side-card">
+            <dl>
+              {
+                meta.map((m) => (
+                  <div>
+                    <dt>{m.label}</dt>
+                    <dd>{m.value}</dd>
+                  </div>
+                ))
+              }
+              <div>
+                <dt>Languages</dt>
+                <dd class="tag-list">
+                  {p.languages.map((l) => <a class="tag" href={withBase(`/projects?lang=${langKey(l)}`)}>{l}</a>)}
+                </dd>
+              </div>
+              {
+                p.tools.length > 0 && (
+                  <div>
+                    <dt>Tools & tech</dt>
+                    <dd class="tag-list">
+                      {p.tools.map((t) => <span class="tag">{t}</span>)}
+                    </dd>
+                  </div>
+                )
+              }
+            </dl>
+          </div>
+        </aside>
+      </div>
+
+      <nav class="pager" aria-label="More projects">
+        {
+          prev ? (
+            <a href={withBase(`/projects/${prev.id}/`)} class="panel pager-link">
+              <span class="pager-dir"><Icon name="arrow-left" size={16} /> Previous</span>
+              <span class="pager-title">{prev.data.title}</span>
+            </a>
+          ) : <span />
+        }
+        {
+          next && (
+            <a href={withBase(`/projects/${next.id}/`)} class="panel pager-link pager-link--next">
+              <span class="pager-dir">Next <Icon name="arrow-right" size={16} /></span>
+              <span class="pager-title">{next.data.title}</span>
+            </a>
+          )
+        }
+      </nav>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .project-hero {
+    padding-bottom: 32px;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 22px;
+  }
+  .back:hover {
+    color: #fff;
+  }
+  .domains {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent-2);
+    margin-bottom: 10px;
+  }
+  .domains a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 26px;
+  }
+  .cover-frame {
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .cover-frame {
+    max-width: 980px;
+    margin-bottom: clamp(28px, 4vw, 44px);
+  }
+  .cover-frame :global(.cover) {
+    aspect-ratio: 16 / 10;
+    object-position: top;
+  }
+  .summary {
+    margin: 0;
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+    line-height: 1.6;
+    color: var(--text);
+    max-width: 860px;
+  }
+  .highlights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 14px;
+    margin-top: 28px;
+  }
+  .highlights li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 20px;
+  }
+  .h-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--accent-2);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .h-label {
+    font-size: 0.88rem;
+    color: var(--text-2);
+    line-height: 1.45;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: clamp(32px, 5vw, 64px);
+    margin-top: clamp(40px, 5vw, 56px);
+    align-items: start;
+  }
+  .side {
+    position: sticky;
+    top: calc(var(--header-h) + 20px);
+  }
+  .side-card {
+    padding: 22px;
+  }
+  .side-card dl {
+    margin: 0;
+    display: grid;
+    gap: 18px;
+  }
+  .side-card dt {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .side-card dd {
+    margin: 0;
+    color: var(--text);
+    font-size: 0.93rem;
+    line-height: 1.5;
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: clamp(56px, 7vw, 88px) 0 clamp(64px, 8vw, 96px);
+  }
+  .pager-link {
+    display: grid;
+    gap: 6px;
+    padding: 20px 22px;
+    transition: border-color 0.2s;
+  }
+  .pager-link:hover {
+    border-color: var(--accent-line);
+  }
+  .pager-link--next {
+    text-align: right;
+    justify-items: end;
+  }
+  .pager-dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .pager-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .side {
+      position: static;
+      order: -1;
+    }
+  }
+  @media (max-width: 560px) {
+    .pager {
+      grid-template-columns: 1fr;
+    }
+    .actions .btn {
+      flex: 1 1 auto;
+    }
+  }
+</style>

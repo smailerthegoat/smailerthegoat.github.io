@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import Timeline from '../components/Timeline.astro';
+import Icon from '../components/Icon.astro';
+import { experience } from '../data/profile';
+---
+
+<Base
+  title="Experience"
+  description="Ismail Hammami's experience: teaching assistant at EPFL, research with the DEDIS lab, and freelance machine-learning engineering."
+>
+  <section class="page-hero">
+    <div class="glow" style="width:640px;height:640px;left:-240px;top:-220px" aria-hidden="true"></div>
+    <div class="container" style="position:relative">
+      <p class="eyebrow">// experience</p>
+      <h1>Where I have <span class="gradient-text">worked</span></h1>
+    </div>
+  </section>
+
+  <section class="section section--alt" style="padding-top:clamp(48px,6vw,72px)">
+    <div class="container narrow">
+      <h2 class="col-title"><Icon name="briefcase" size={22} /> Experience</h2>
+      <Timeline items={experience} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .narrow {
+    max-width: 760px;
+  }
+  /* Astro scopes styles per page, so this heading had none at all here: no gap
+     beside its icon and nothing between it and the timeline under it. */
+  .col-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.5rem;
+    margin-bottom: 32px;
+  }
+  .col-title :global(svg) {
+    color: var(--accent-2);
+  }
+</style>
