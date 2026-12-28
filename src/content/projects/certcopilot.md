@@ -12,7 +12,6 @@ tools: [LangGraph, FastAPI, PostgreSQL + pgvector, MCP, Azure (Bicep), k6]
 type: personal
 role: Solo
 visibility: private
-live: https://ca-certcopilot-staging.salmonmoss-35e58ddf.polandcentral.azurecontainerapps.io
 motif: parse → graph → retrieve → verify → draft
 highlights:
   - value: "15,462"

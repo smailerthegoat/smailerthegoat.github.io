@@ -13,7 +13,6 @@ type: personal
 role: Solo
 visibility: public
 repo: https://github.com/smailerthegoat/Unhook
-live: https://unhook-one.vercel.app
 motif: read. reveal. unhook.
 highlights:
   - value: "97.7%"
