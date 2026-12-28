@@ -11,7 +11,8 @@ export type Project = CollectionEntry<'projects'>;
  * without renumbering the rest:
  *
  *   10-19  academic — coursework and the bachelor project
- *   20-29  the bootcamp, CertCopilot, the freelance work
+ *   20-29  the bootcamp, CIRS Red Team, TEEs, Adversarial ML, CertCopilot,
+ *          the freelance work
  *   30-39  everything else
  *   90-99  the JavaScript and HTML/CSS pieces, kept last: they are the most
  *          immediately eye-catching and would otherwise crowd out work that

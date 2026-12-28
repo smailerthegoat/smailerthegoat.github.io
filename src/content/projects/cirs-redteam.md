@@ -4,7 +4,7 @@ tagline: A red-teaming engine for a hospital patient-safety assistant.
 summary: I built a tool-using RAG assistant over synthetic hospital incident reports and WHO guidance, then an engine that attacks it, proves whether each attack worked and measures how well the defences hold. The final defences cut attack success from 31% to 6%, and to 4% on attacks written after they were frozen.
 year: 2026
 period: Dec 2026
-order: 35
+order: 21
 domains: [ai-security, ai-engineering]
 languages: [Python]
 tools: [Ollama, Qwen2.5, Gemma 3, BM25 + TF-IDF retrieval, pytest]

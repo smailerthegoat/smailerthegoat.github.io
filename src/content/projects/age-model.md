@@ -4,7 +4,7 @@ tagline: Perceived-age estimation from face photos, for cosmetic claim validatio
 summary: A freelance project. The model estimates how old a person looks from a face photograph and measures the change for the same person between two photo sessions, so stability matters as much as accuracy. I built its evaluation, calibration and inference pipeline.
 year: 2026
 period: "2026"
-order: 22
+order: 25
 domains: [ml-engineering]
 languages: [Python]
 tools: [PyTorch, timm, DINOv2 / ViT, YOLO, Isotonic calibration, Google Colab]

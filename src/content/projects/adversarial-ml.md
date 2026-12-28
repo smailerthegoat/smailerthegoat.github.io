@@ -4,7 +4,7 @@ tagline: Fooling defended image classifiers, and finding out what a model was tr
 summary: Attacks on machine-learning models from two angles. Adaptive adversarial examples that defeat an undefended CIFAR-10 classifier and five defences, and a likelihood-ratio attack (LiRA) that tells which samples were in a model's training set.
 year: 2026
 period: Dec 2026
-order: 37
+order: 23
 domains: [ai-security, ml-engineering]
 languages: [Python]
 tools: [PyTorch, NumPy, SciPy, Jupyter]

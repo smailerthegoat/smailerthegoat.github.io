@@ -5,7 +5,7 @@ summary: An agentic RAG system that drafts regulatory compliance matrices for ca
 year: 2026
 period: "2026"
 featured: true
-order: 21
+order: 24
 domains: [ai-engineering]
 languages: [Python, Rust, TypeScript, Go, SQL]
 tools: [LangGraph, FastAPI, PostgreSQL + pgvector, MCP, Azure (Bicep), k6]

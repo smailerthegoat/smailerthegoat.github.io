@@ -4,7 +4,7 @@ tagline: Page-fault side channels, and attacks on a GPU trusted execution enviro
 summary: Two sides of confidential computing. I recovered ECC and RSA secret keys from nothing but the memory pages a program touches, then attacked a simulated GPU enclave built to protect AI models and user data, and fixed its protocol so the attacks fail.
 year: 2026
 period: Nov 2026
-order: 36
+order: 22
 domains: [cybersecurity, ai-security]
 languages: [Python]
 tools: [PyCryptodome, AES-GCM, EdDSA, objdump]
