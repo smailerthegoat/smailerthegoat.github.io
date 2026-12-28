@@ -6,7 +6,7 @@ year: 2026
 period: Sep 2026
 featured: true
 order: 31
-domains: [cybersecurity, ai-engineering, ai-security]
+domains: [cybersecurity, ai-security, ai-engineering]
 languages: [Python]
 tools: [Claude Code subagents, Semgrep, Bandit, Gitleaks, OSV, SARIF, SQLite]
 type: personal

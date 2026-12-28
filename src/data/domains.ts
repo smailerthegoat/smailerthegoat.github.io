@@ -8,6 +8,12 @@ export const domains = [
     blurb: 'Software security, fuzzing, vulnerability discovery and privacy engineering.',
   },
   {
+    id: 'ai-security',
+    label: 'AI Security & Safety',
+    icon: 'shield',
+    blurb: 'Attacking and defending LLM systems: prompt injection, privacy leakage, agent guardrails and adversarial ML.',
+  },
+  {
     id: 'ai-engineering',
     label: 'AI Engineering',
     icon: 'sparkles',
@@ -18,12 +24,6 @@ export const domains = [
     label: 'ML Engineering',
     icon: 'chart',
     blurb: 'Training, evaluating and calibrating models: multimodal foundation models, vision and differential privacy.',
-  },
-  {
-    id: 'ai-security',
-    label: 'AI Security & Safety',
-    icon: 'shield',
-    blurb: 'Attacking and defending LLM systems: prompt injection, privacy leakage, agent guardrails and adversarial ML.',
   },
   {
     id: 'decentralized',
@@ -76,4 +76,5 @@ export type ProjectType = keyof typeof projectTypes;
 // Values are project file names from src/content/projects/ (without .md).
 export const pinnedByDomain: Partial<Record<DomainId, string[]>> = {
   cybersecurity: ['namecoin', 'coercion-resistant-pop', 'imagefuzzer', 'aisb'],
+  'ai-security': ['aisb', 'cirs-redteam', 'vulnscan', 'privguard', 'tripwire'],
 };
