@@ -22,7 +22,8 @@ const projects = defineCollection({
     domains: z.array(z.enum(domainIds)).min(1),
     languages: z.array(z.string()).min(1),
     tools: z.array(z.string()).default([]),
-    type: z.enum(Object.keys(projectTypes) as [ProjectType, ...ProjectType[]]),
+    // Leave out to show no type on the card or the page.
+    type: z.enum(Object.keys(projectTypes) as [ProjectType, ...ProjectType[]]).optional(),
     context: z.string().optional(),
     team: z.string().optional(),
     role: z.string().optional(),

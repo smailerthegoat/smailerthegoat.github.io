@@ -31,7 +31,7 @@ const { Content } = await render(project);
 
 const meta = [
   { label: 'Period', value: p.period },
-  { label: 'Type', value: projectTypes[p.type] },
+  p.type && { label: 'Type', value: projectTypes[p.type] },
   p.context && { label: 'Context', value: p.context },
   p.team && { label: 'Team', value: p.team },
   p.role && { label: 'My role', value: p.role },
@@ -58,7 +58,7 @@ const meta = [
         <p class="lead">{p.tagline}</p>
         <div class="badges">
           {p.status === 'ongoing' && <span class="badge badge--ongoing">Ongoing</span>}
-          <span class="badge">{projectTypes[p.type]}</span>
+          {p.type && <span class="badge">{projectTypes[p.type]}</span>}
           <span class="badge">{p.year}</span>
           {
             p.visibility === 'private' ? (

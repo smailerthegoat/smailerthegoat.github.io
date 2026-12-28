@@ -7,7 +7,7 @@ import { getProjects, countBy, pinnedJson } from '../../lib/projects';
 
 const projects = await getProjects();
 const domainCounts = countBy(projects, (p) => p.data.domains);
-const typeCounts = countBy(projects, (p) => [p.data.type]);
+const typeCounts = countBy(projects, (p) => (p.data.type ? [p.data.type] : []));
 const statusCounts = countBy(projects, (p) => [p.data.status]);
 
 const groups = [

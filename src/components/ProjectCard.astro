@@ -28,7 +28,7 @@ const search = [p.title, p.tagline, p.summary, p.context, ...p.languages, ...p.t
   data-id={project.id}
   data-domains={p.domains.join(' ')}
   data-langs={p.languages.map(langKey).join(' ')}
-  data-type={p.type}
+  data-type={p.type ?? ''}
   data-status={p.status}
   data-search={search}
 >
@@ -57,7 +57,7 @@ const search = [p.title, p.tagline, p.summary, p.context, ...p.languages, ...p.t
   </div>
 
   <div class="card-foot">
-    <span>{p.period} · {projectTypes[p.type]}</span>
+    <span>{p.period}{p.type && ` · ${projectTypes[p.type]}`}</span>
     <span class="card-actions">
       {p.live && (
         <a href={p.live} class="card-action" target="_blank" rel="noopener" aria-label={`${p.title} live demo`}>
