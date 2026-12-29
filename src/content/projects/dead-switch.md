@@ -12,6 +12,7 @@ type: personal
 role: Solo
 visibility: public
 repo: https://github.com/smailerthegoat/dead-switch
+live: /demos/dead-switch/index.html
 motif: start → stop → what still runs?
 highlights:
   - value: "140 / 180"

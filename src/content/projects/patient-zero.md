@@ -12,6 +12,7 @@ type: personal
 role: Solo
 visibility: public
 repo: https://github.com/smailerthegoat/patient-zero
+live: /demos/patient-zero/index.html
 motif: infect → spread → test → clean → relapse?
 highlights:
   - value: "83% → 1.5%"

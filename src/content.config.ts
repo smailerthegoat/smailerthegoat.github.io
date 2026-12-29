@@ -31,6 +31,7 @@ const projects = defineCollection({
     // Set to false to hide the "Open source" badge on a public project's page.
     showOpenSource: z.boolean().default(true),
     repo: z.string().optional(),
+    // A URL, or a path under public/ for a demo hosted on this site.
     live: z.string().optional(),
     // A short video played on the project page. Paths are under public/.
     video: z

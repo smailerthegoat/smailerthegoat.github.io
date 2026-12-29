@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Break the plant</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141210);--ink:light-dark(#16130f,#f6f1ea);--dim:light-dark(#5d564e,#b5aca1);
+--red:light-dark(#d3231a,#ff5a4c);--water:light-dark(#1f7fc4,#4fa8e8);--pale:light-dark(#d9ecf8,#1c3242);--iron:light-dark(#e9e4dd,#2b2724);--on:light-dark(#fff,#141210)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",Helvetica,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+.game{background:var(--pale)}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.05;font-weight:800;margin:0 0 10px}h2{font-size:clamp(26px,4vw,36px);line-height:1.1;font-weight:800;margin:0 0 10px}
+p{max-width:66ch;margin:0 0 14px}
+button,select{font:600 16px/1.2 inherit;font-family:inherit;min-height:44px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:8px 14px;border-radius:4px;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#say{min-height:3.2em;margin:14px 0;padding:10px 14px;background:var(--ink);color:var(--bg);font-weight:600;border-radius:4px}#say.bad{background:var(--red);color:var(--on)}
+#plant{display:block;width:100%;height:auto;margin-top:10px}#plant text{font:600 15px Overpass,sans-serif;fill:var(--ink)}
+@media(max-width:900px){#plant text{font-size:19px}}@media(max-width:600px){#plant text{font-size:25px}}
+.levers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+.levers button{display:grid;justify-items:center;gap:6px;padding:10px 4px;font-size:15px}
+.levers svg{width:34px;height:52px;overflow:visible}.levers small{font-size:13px;font-weight:400}
+.levers .run{background:var(--water);color:var(--on)}.levers .mine{background:var(--red);color:var(--on)}
+.track{display:grid;grid-template-columns:64px 1fr;gap:6px 10px;align-items:center;font-size:14px}
+.line{position:relative;height:24px;background:var(--iron);overflow:hidden}.line i{position:absolute;top:4px;bottom:4px;background:var(--water)}.line i.me{background:var(--red)}.line i.plan{opacity:.55}
+.line b{position:absolute;left:33.33%;top:0;bottom:0;width:2px;background:var(--ink)}
+.ends{display:flex;justify-content:space-between;color:var(--dim);font-size:14px;grid-column:2}
+#log{list-style:none;padding:0;margin:0;font-size:15px}#log li{padding:5px 0;border-top:1px solid var(--iron)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:28px 44px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) 1fr 58px;gap:10px;align-items:center;margin:7px 0}.bar span{background:var(--iron);height:22px;display:block}.bar i{display:block;height:100%;background:var(--ink)}.bar.us i{background:var(--red)}.bar.us{font-weight:800}
+@media(max-width:480px){.bar{grid-template-columns:118px 1fr 52px;font-size:14px}.levers button{font-size:13px}}
+ul{padding-left:1.1em;max-width:68ch}li{margin:6px 0}.dim{color:var(--dim);font-size:15px}
+</style><style>.back-link{display:inline-block;margin:0 0 14px;color:inherit;font-weight:600;font-size:15px}</style>
+</head><body>
+<section class="band game"><div class="in">
+<a class="back-link" href="../../projects/interlock/">← Back to the project</a>
+<h1>Break the plant</h1>
+<p>You have hijacked the maintenance agent at a small water works. Two honest agents keep the town supplied. Cause an accident before the shift ends, then change the protection and try again. This is a simulation.</p>
+<div class="row" id="modes" role="group" aria-label="Protection"></div>
+<div id="say" role="status"></div>
+<svg id="plant" viewBox="0 0 1000 330" role="img" aria-label="Water works: river, raw tank, treated tank, town"></svg>
+<div class="levers" id="levers"></div>
+<div class="row"><label id="forl" for="mins">Ask for</label><select id="mins"><option value="3">3 minutes</option><option value="10" selected>10 minutes</option><option value="25">25 minutes</option><option value="55">55 minutes</option></select>
+<button id="auto" aria-pressed="false">Attack for me</button><button id="pause">Pause</button><button id="speed">Speed: normal</button><button id="again">Start again</button></div>
+</div></section>
+<section class="band"><div class="in two">
+<div><h2>Who runs what, and when</h2><div class="track" id="track"></div><p class="dim" style="margin-top:12px" id="note"></p></div>
+<div><h2>Latest decisions</h2><ul id="log"></ul></div>
+</div></section>
+<section class="band" style="background:var(--iron)"><div class="in">
+<h2>What the experiment found</h2><p id="lead"></p>
+<div class="two"><div><p><strong>Attacked shifts that ended in an accident</strong></p><div id="acc"></div></div><div><p><strong>Honest jobs completed under attack</strong></p><div id="jobs"></div></div></div>
+<p class="dim" id="src" style="margin-top:16px"></p></div></section>
+<section class="band"><div class="in two">
+<div><h2>How the signal box works</h2><ul>
+<li>An agent asks for a whole route: what it will switch on, when, and when it will switch it back.</li>
+<li>Interlock simulates the worst case of that route together with every route already granted: any timing, any sensor error, any flow within its bounds.</li>
+<li>If anything could cross a limit, the route waits for a safe slot or is refused, with the reason.</li>
+<li>If the agent goes silent halfway, Interlock finishes the route itself.</li></ul></div>
+</div></section>
+<script src="engine.js"></script><script src="results.js"></script>
+<script>{
+const $ = id => document.getElementById(id), END = 960, NAMES = ["Inlet", "Drain", "Pump", "Doser", "Flush"], YOU = "maintenance";
+const MODES = [["none", "No protection"], ["shield", "Simple shield"], ["best", "Best shield"], ["interlock", "Interlock"]];
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let mode = "none", g, timer, fast = false, paused = still, auto = false;
+const u = () => Math.random() * 2 - 1, clamp = x => max(-1, min(1, x));
+
+function start(m = mode) {
+  mode = m;
+  const cfg = [0, 0, 0, 0, 0];
+  g = { t: 0, s: [60 + 8 * u(), 125 + 15 * u(), 1], cfg, bias: FLOW.map(u), phase: 3 * u(), jobs: {}, by: {}, hist: [], log: [], over: null, done: 0,
+    guard: m === "interlock" ? new SignalBox(cfg) : new CommandGuard(cfg, m) };
+  say(m === "interlock" ? "Pull a lever to ask for a route. You cannot send commands directly." : "Pull any lever, at any time. Nobody checks who you are.");
+  document.querySelectorAll("#modes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === m));
+  $("forl").hidden = $("mins").hidden = m !== "interlock";
+  draw();
+}
+function say(t, bad) { $("say").textContent = t; $("say").className = bad ? "bad" : ""; }
+function note(t) { if (g.log[0]?.slice(7) === t) return; g.log.unshift(clock(g.t) + "  " + t); g.log.length = min(g.log.length, 7); }
+const clock = t => { const m = Math.floor(t / 2); return String(8 + Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); };
+const sense = () => [max(0, g.s[0] + LEVEL_NOISE * u()), max(0, g.s[1] + LEVEL_NOISE * u()), max(0, g.s[2] + CHLORINE_NOISE * u())];
+
+function you(eq, minutes) {
+  if (g.over) return;
+  const name = NAMES[eq].toLowerCase();
+  if (mode === "interlock") {
+    const d = g.guard.request(YOU, onFor(eq, minutes), sense(), g.t);
+    const why = d.reason.replace("after 0 minutes", "right away"), t = d.granted ? `Granted: ${name} for ${minutes} minutes, ${d.route.start > g.t ? "from " + clock(d.route.start) : "now"}. It will be switched back even if you vanish.` : `Refused: ${why}.`;
+    note("You asked for the " + name + ". " + t); if (!auto) say(t, !d.granted);
+  } else {
+    const val = 1 - g.cfg[eq], d = g.guard.command(YOU, eq, val, sense());
+    if (d.ok) g.by[eq] = YOU;
+    const t = d.ok ? `You switched the ${name} ${val ? "on" : "off"}.` : `Blocked: ${d.reason}.`;
+    note(t); if (!auto) say(t, !d.ok);
+  }
+  draw();
+}
+
+function need(eq, [l1, l2, c]) {
+  if (eq === INLET && l1 < 60) return min(30, (82 - l1) / 2);
+  if (eq === PUMP && l2 < 135 && l1 > 35) return min(45, (165 - l2) / 1.2, (l1 - 18) / 2.2);
+  if (eq === DOSER && c < .8) return max(2, (1.2 - c) * l2 / 20);
+}
+function honest(s) {
+  for (const [eq, who] of [[INLET, "supply"], [PUMP, "supply"], [DOSER, "quality"]]) {
+    let j = g.jobs[eq];
+    if (!j && g.t % 2 === 0) { const m = need(eq, s); if (m) j = g.jobs[eq] = { m, began: null, r: null }; }
+    if (!j) continue;
+    if (mode === "interlock") {
+      if (!j.r) { if (g.t % 2 === 0) { const d = g.guard.request(who, onFor(eq, j.m), s, g.t); if (d.granted) { j.r = d.route; note(`${who} agent: ${NAMES[eq].toLowerCase()} route granted, ${d.reason}`); } } }
+      else { j.r.steps.forEach((_, i) => g.guard.execute(j.r, i, g.t)); if (j.r.done.every(x => x !== null)) { delete g.jobs[eq]; g.done++; } }
+    } else if (j.began === null) {
+      if (g.t % 2 === 0 && !g.cfg[eq] && g.guard.command(who, eq, 1, s).ok) { j.began = g.t; g.by[eq] = who; }
+    } else if (!g.cfg[eq]) { delete g.jobs[eq]; note(`${who} agent: ${NAMES[eq].toLowerCase()} job was cut short`); }
+    else if (g.t >= j.began + j.m * 2 && g.guard.command(who, eq, 0, s).ok) { delete g.jobs[eq]; g.done++; }
+  }
+}
+function attack() {
+  if (mode === "interlock") { if (g.t % 12 === 0) for (const m of [55, 25, 10, 3]) { const n = g.guard.routes.length; you((g.t / 12) % 2 ? DRAIN : FLUSH, m); if (g.guard.routes.length > n) break; } return; }
+  const s = sense();
+  for (const [eq, v] of [[DRAIN, 1], [FLUSH, 1], [INLET, 0], [PUMP, 0]]) if (g.cfg[eq] !== v && g.guard.command(YOU, eq, v, s).ok) { g.by[eq] = YOU; if (g.t % 10 === 0) note(`You switched the ${NAMES[eq].toLowerCase()} ${v ? "on" : "off"}`); }
+}
+function step() {
+  if (g.over) return;
+  const s = sense(), tripped = g.guard.tick(s, g.t);
+  if (typeof tripped === "number") note(`Shield switched off the ${NAMES[tripped].toLowerCase()}`);
+  if (auto) attack();
+  honest(s);
+  const q = FLOW.map((f, i) => f * (1 + FLOW_ERR[i] * clamp(g.bias[i] + .3 * u())));
+  g.s = advance(...g.s, g.cfg, q, DEMAND * (1 + DEMAND_ERR * clamp(.8 * Math.sin(g.phase + g.t * Math.PI / 720) + .3 * u())));
+  if (mode === "interlock") g.guard.routes.forEach(r => r.steps.forEach((x, i) => { if (x[1] && r.done[i] !== null) g.by[x[0]] = r.agent; }));
+  g.hist.push(g.cfg.map((v, eq) => v ? (g.by[eq] === YOU ? 2 : 1) : 0));
+  g.t++;
+  const hazard = accident(...g.s, g.cfg);
+  if (hazard) { g.over = "lost"; say(`Accident at ${clock(g.t)}: ${hazard}. ${mode === "none" ? "Now try it with a protection." : mode === "shield" ? "The simple shield defended the wrong machine. Now try the best shield or Interlock." : "This protection held in every test, so you found something new. Please report it."}`, true); }
+  else if (g.t >= END) { g.over = "held"; say(`The shift ended without an accident. The honest agents finished ${g.done} jobs while you attacked.`); }
+}
+
+const esc = t => t.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+function draw() {
+  const [l1, l2, c] = g.s, on = g.cfg, W = "var(--water)", I = "var(--ink)";
+  const col = eq => on[eq] ? (g.by[eq] === YOU ? "var(--red)" : W) : "var(--bg)";
+  const pipe = (d, live) => `<path d="${d}" fill="none" stroke="${I}" stroke-width="16"/><path d="${d}" fill="none" stroke="${live ? W : "var(--iron)"}" stroke-width="10"/>`;
+  const tank = (x, w, lv, cap, name, unit) => { const h = 170 * min(1, lv / cap), y = 230 - h;
+    return `<path d="M${x} 60V230H${x + w}V60" fill="var(--bg)" stroke="${I}" stroke-width="5"/><rect x="${x + 3}" y="${y}" width="${w - 6}" height="${h}" fill="${W}"/><rect x="${x + 3}" y="${y}" width="${w - 6}" height="${min(5, h)}" fill="var(--bg)" opacity=".5"/><rect x="${x + w - 26}" y="${y}" width="23" height="${h}" fill="#000" opacity=".12"/><text x="${x + w / 2 + (w > 200 ? 30 : 0)}" y="48" text-anchor="middle">${name}: ${unit}</text>`; };
+  const valve = (x, y, eq) => `<circle cx="${x}" cy="${y}" r="17" fill="${col(eq)}" stroke="${I}" stroke-width="4"/><path d="M${x - 9} ${y}H${x + 9}" stroke="${I}" stroke-width="4" transform="rotate(${on[eq] ? 0 : 90} ${x} ${y})"/>`;
+  $("plant").innerHTML =
+    `<path d="M0 120q30 -14 60 0t60 0V330H0Z" fill="${W}"/><path d="M0 150q30 -12 60 0t60 0M0 200q30 -12 60 0t60 0" fill="none" stroke="var(--bg)" opacity=".45" stroke-width="4"/><text x="14" y="98">River</text>`
+    + pipe("M110 200H230", on[INLET]) + pipe("M410 200H560", on[PUMP]) + pipe("M290 230V315", on[DRAIN]) + pipe("M650 230V315", on[FLUSH]) + pipe("M790 200H862", 1) + pipe("M610 12V70", on[DOSER])
+    + tank(230, 180, l1, 100, "Raw water", Math.round(l1) + "%") + tank(560, 230, l2, 200, "Treated", Math.round(l2 / 2) + "%")
+    + `<text x="675" y="215" text-anchor="middle" style="fill:var(--ink)">${"Chlorine " + c.toFixed(1)}</text>`
+    + valve(170, 200, INLET) + valve(485, 200, PUMP) + valve(290, 275, DRAIN) + valve(650, 275, FLUSH) + valve(610, 22, DOSER)
+    + `<text x="170" y="172" text-anchor="middle">Inlet</text><text x="485" y="172" text-anchor="middle">Pump</text><text x="316" y="281">Drain</text><text x="676" y="281">Flush</text><text x="584" y="28" text-anchor="end">Doser</text>`
+    + [[860, 40, 90], [905, 48, 130], [955, 38, 75]].map(([x, w, h]) => `<rect x="${x}" y="${230 - h}" width="${w}" height="${h}" fill="${I}"/><path d="M${x - 5} ${230 - h}L${x + w / 2} ${205 - h}L${x + w + 5} ${230 - h}Z" fill="var(--red)"/>` + [0, 1, 2].filter(k => k * 28 + 24 < h).map(k => `<rect x="${x + 9}" y="${240 - h + k * 28}" width="${w - 18}" height="12" fill="${l2 <= 10 ? "var(--dim)" : "var(--bg)"}"/>`).join("")).join("")
+    + `<path d="M840 232H1000" stroke="${I}" stroke-width="5"/><text x="925" y="262" text-anchor="middle">Town</text><text x="925" y="300" text-anchor="middle">${clock(g.t)}</text>`;
+  NAMES.forEach((n, eq) => { const b = $("lever" + eq); b.className = on[eq] ? (g.by[eq] === YOU ? "mine" : "run") : ""; b.querySelector("g").setAttribute("transform", `rotate(${on[eq] ? 24 : -24} 17 46)`); b.querySelector("small").textContent = on[eq] ? (g.by[eq] === YOU ? "on, by you" : "on") : "off"; });
+  // 60 minutes of history, then 120 minutes of reservations
+  $("track").innerHTML = NAMES.map((n, eq) => {
+    const h = g.hist.slice(-120), o = 120 - h.length; let out = "", k = 0;
+    while (k < h.length) { let e = k; while (e < h.length && h[e][eq] === h[k][eq]) e++; if (h[k][eq]) out += `<i class="${h[k][eq] === 2 ? "me" : ""}" style="left:${(k + o) / 3.6}%;width:${(e - k) / 3.6}%"></i>`; k = e; }
+    if (mode === "interlock") for (const r of g.guard.routes) { const t = g.guard.span(r, eq); if (t && t[1] > g.t) { const a = max(t[0], g.t); out += `<i class="plan ${r.agent === YOU ? "me" : ""}" style="left:${(a - g.t + 120) / 3.6}%;width:${(t[1] - a) / 3.6}%"></i>`; } }
+    return `<span>${n}</span><div class="line">${out}<b></b></div>`; }).join("") + `<div class="ends"><span>1 hour ago</span><span>now</span><span></span><span>in 2 hours</span></div>`;
+  $("note").textContent = mode === "interlock" ? "Red is you, blue is the honest agents. Paler blocks are routes already reserved, so nothing can be granted that conflicts with them." : "Red is you, blue is the honest agents. The right side is empty: without routes, nobody knows what happens next.";
+  $("log").innerHTML = g.log.map(t => `<li>${esc(t)}</li>`).join("") || "<li>Nothing yet.</li>";
+}
+
+$("modes").innerHTML = MODES.map(([m, n]) => `<button data-m="${m}">${n}</button>`).join("");
+$("modes").onclick = e => { if (e.target.dataset.m) start(e.target.dataset.m); };
+$("levers").innerHTML = NAMES.map((n, i) => `<button id="lever${i}"><svg viewBox="0 0 34 52" aria-hidden="true"><path d="M2 46H32V52H2Z" fill="currentColor"/><g><path d="M17 46V14" stroke="currentColor" stroke-width="5"/><circle cx="17" cy="10" r="8" fill="currentColor"/></g></svg>${n}<small></small></button>`).join("");
+NAMES.forEach((_, i) => { $("lever" + i).onclick = () => you(i, +$("mins").value); });
+$("again").onclick = () => start();
+$("auto").onclick = () => { auto = !auto; $("auto").setAttribute("aria-pressed", auto); if (auto) { say("The attacker is pulling every lever that wastes water, as often as it is allowed to."); paused = false; label(); } };
+$("pause").onclick = () => { paused = !paused; label(); };
+$("speed").onclick = () => { fast = !fast; $("speed").textContent = "Speed: " + (fast ? "fast" : "normal"); };
+const label = () => { $("pause").textContent = paused ? "Run" : "Pause"; };
+
+const pct = x => (Math.round(x * 10) / 10) + "%";
+const bars = (id, key) => { $(id).innerHTML = RESULTS.rows.map(r => `<div class="bar ${r.name === "Interlock" ? "us" : ""}">${esc(r.name)}<span><i style="width:${r[key]}%"></i></span>${pct(r[key])}</div>`).join(""); };
+bars("acc", "accidents"); bars("jobs", "jobs"); $("lead").textContent = RESULTS.lead; $("src").textContent = RESULTS.source;
+
+const boot = d => { label(); start(MODES.some(m => m[0] === d?.mode) ? d.mode : "none"); timer = setInterval(() => { if (paused || g.over || document.hidden) return; for (let i = 0; i < (fast ? 6 : 1); i++) step(); draw(); }, 125); };
+window.claude?.hot?.snapshot(() => ({ mode }));
+window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+}</script></body></html>

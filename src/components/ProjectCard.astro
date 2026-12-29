@@ -60,12 +60,12 @@ const search = [p.title, p.tagline, p.summary, p.context, ...p.languages, ...p.t
     <span>{p.period}{p.type && ` · ${projectTypes[p.type]}`}</span>
     <span class="card-actions">
       {p.live && (
-        <a href={p.live} class="card-action" target="_blank" rel="noopener" aria-label={`${p.title} live demo`}>
-          <Icon name="play" size={18} />
+        <a href={withBase(p.live)} class="card-action" target="_blank" rel="noopener" title="Live demo" aria-label={`${p.title} live demo`}>
+          <Icon name={p.video ? 'cursor' : 'play'} size={18} />
         </a>
       )}
       {p.video && (
-        <a href={`${href}#video`} class="card-action" aria-label={`${p.title} video`}>
+        <a href={`${href}#video`} class="card-action" title="Video" aria-label={`${p.title} video`}>
           <Icon name="play" size={18} />
         </a>
       )}

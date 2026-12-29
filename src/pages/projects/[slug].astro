@@ -73,8 +73,8 @@ const meta = [
         <div class="actions">
           {
             p.live && (
-              <a href={p.live} class="btn btn-primary" target="_blank" rel="noopener">
-                <Icon name="play" size={18} /> Live demo
+              <a href={withBase(p.live)} class="btn btn-primary" target="_blank" rel="noopener">
+                <Icon name={p.video ? 'cursor' : 'play'} size={18} /> Live demo
               </a>
             )
           }

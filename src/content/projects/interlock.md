@@ -12,6 +12,7 @@ type: personal
 role: Solo
 visibility: public
 repo: https://github.com/smailerthegoat/interlock
+live: /demos/interlock/index.html
 video:
   src: projects/interlock-demo.mp4
   poster: projects/interlock-poster.jpg
