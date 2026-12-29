@@ -83,6 +83,12 @@ export const coursework = [
 
 export const experience = [
   {
+    period: 'Ongoing',
+    title: 'AI Security Engineer Intern',
+    org: 'Logitech',
+    place: 'Lausanne, Switzerland',
+  },
+  {
     period: 'Feb – Jun 2026',
     title: 'Teaching Assistant',
     org: 'EPFL · COM-304 Intelligent Systems: Communications & AI',
