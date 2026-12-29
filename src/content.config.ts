@@ -32,6 +32,10 @@ const projects = defineCollection({
     showOpenSource: z.boolean().default(true),
     repo: z.string().optional(),
     live: z.string().optional(),
+    // A short video played on the project page. Paths are under public/.
+    video: z
+      .object({ src: z.string(), poster: z.string(), length: z.string(), caption: z.string() })
+      .optional(),
     // Screenshot under public/ (e.g. 'projects/bench.jpg'); otherwise a cover is generated.
     cover: z.string().optional(),
     // Short line printed on the generated cover.

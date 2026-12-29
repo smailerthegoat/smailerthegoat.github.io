@@ -79,8 +79,15 @@ const meta = [
             )
           }
           {
+            p.video && (
+              <a href="#video" class:list={['btn', p.live ? 'btn-ghost' : 'btn-primary']}>
+                <Icon name="play" size={18} /> Watch the video ({p.video.length})
+              </a>
+            )
+          }
+          {
             p.repo && (
-              <a href={p.repo} class:list={['btn', p.live ? 'btn-ghost' : 'btn-primary']} target="_blank" rel="noopener">
+              <a href={p.repo} class:list={['btn', p.live || p.video ? 'btn-ghost' : 'btn-primary']} target="_blank" rel="noopener">
                 <Icon name="github" size={18} /> Source code
               </a>
             )
@@ -110,6 +117,18 @@ const meta = [
       }
 
       <p class="summary">{p.summary}</p>
+
+      {
+        p.video && (
+          <figure class="video" id="video">
+            <video controls playsinline preload="metadata" poster={withBase(`/${p.video.poster}`)} width="1280" height="720">
+              <source src={withBase(`/${p.video.src}`)} type="video/mp4" />
+              <a href={withBase(`/${p.video.src}`)}>Download the video</a>
+            </video>
+            <figcaption>{p.video.caption}</figcaption>
+          </figure>
+        )
+      }
 
       {
         p.highlights.length > 0 && (
@@ -184,6 +203,24 @@ const meta = [
 </Base>
 
 <style>
+  .video {
+    margin: 32px 0;
+    max-width: 960px;
+    scroll-margin-top: 100px;
+  }
+  .video video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .video figcaption {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
   .project-hero {
     padding-bottom: 32px;
   }

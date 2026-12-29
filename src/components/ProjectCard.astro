@@ -64,6 +64,11 @@ const search = [p.title, p.tagline, p.summary, p.context, ...p.languages, ...p.t
           <Icon name="play" size={18} />
         </a>
       )}
+      {p.video && (
+        <a href={`${href}#video`} class="card-action" aria-label={`${p.title} video`}>
+          <Icon name="play" size={18} />
+        </a>
+      )}
       {p.repo && (
         <a href={p.repo} class="card-action" target="_blank" rel="noopener" aria-label={`${p.title} source code`}>
           <Icon name="github" size={18} />

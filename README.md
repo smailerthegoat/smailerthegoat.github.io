@@ -43,6 +43,11 @@ visibility: public          # private hides the code link and offers a walkthrou
 repo: https://github.com/...
 live: https://...
 cover: projects/my-project.jpg   # optional screenshot in public/; otherwise a cover is generated
+video:                      # optional, shown as a player with a button
+  src: projects/my-project.mp4
+  poster: projects/my-project-poster.jpg
+  length: 54 s
+  caption: What the video shows.
 motif: input → model → output    # line printed on the generated cover
 highlights:
   - value: "0.98"
