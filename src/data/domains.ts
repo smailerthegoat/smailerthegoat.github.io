@@ -76,5 +76,5 @@ export type ProjectType = keyof typeof projectTypes;
 // Values are project file names from src/content/projects/ (without .md).
 export const pinnedByDomain: Partial<Record<DomainId, string[]>> = {
   cybersecurity: ['namecoin', 'coercion-resistant-pop', 'imagefuzzer', 'aisb'],
-  'ai-security': ['aisb', 'cirs-redteam', 'vulnscan', 'privguard', 'tripwire'],
+  'ai-security': ['aisb', 'cirs-redteam', 'vulnscan', 'interlock', 'privguard', 'tripwire'],
 };

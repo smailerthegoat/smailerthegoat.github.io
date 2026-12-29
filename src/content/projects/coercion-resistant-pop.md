@@ -5,7 +5,7 @@ summary: Research project in EPFL's DEDIS lab on coercion-resistant proof of per
 year: 2026
 period: Feb – Jun 2026
 featured: false
-order: 34
+order: 35
 domains: [decentralized, cybersecurity, ml-engineering]
 languages: [Go, Python]
 tools: [Git worktrees, AES-256-GCM, DeepFace / ArcFace, RetinaFace, OpenCV, Streamlit]

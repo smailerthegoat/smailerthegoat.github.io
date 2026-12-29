@@ -5,7 +5,7 @@ summary: Built for older adults. Paste a message you are unsure about and Unhook
 year: 2026
 period: Aug 2026
 featured: true
-order: 33
+order: 34
 domains: [ai-engineering, cybersecurity]
 languages: [TypeScript]
 tools: [Next.js, React, Claude API, Zod, Vitest]

@@ -5,7 +5,7 @@ summary: Sits inline between users (or agents) and any LLM. Pseudonymizes person
 year: 2026
 period: Sep 2026
 featured: true
-order: 32
+order: 33
 domains: [ai-security, cybersecurity, ml-engineering]
 languages: [Python]
 tools: [NumPy, Claude API, YAML policies]

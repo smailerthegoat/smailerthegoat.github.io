@@ -4,7 +4,7 @@ tagline: Railway signalling for AI agents that operate physical equipment.
 summary: An AI agent never sends a command directly. It reserves a whole route, and the route is granted only if no possible timing can lead to an accident. Across 1,600 attacked shifts on a simulated water plant, Interlock had zero accidents and still completed 99.8% of the honest work.
 year: 2026
 period: Dec 2026
-order: 35
+order: 32
 domains: [ai-security, ai-engineering, cybersecurity]
 languages: [Python, JavaScript]
 tools: [Claude API, MCP, pytest, Evolutionary attack search]
